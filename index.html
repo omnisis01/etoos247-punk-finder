@@ -479,7 +479,7 @@ const C = Object.fromEntries(RAW.cols.map((c, i) => [c, i]));
 const ROWS = RAW.rows.map((r, id) => { const o = { id }; for (const k in C) o[k] = r[C[k]]; o.hay = (o.대학 + " " + o.학과 + " " + o.범주 + " " + o.캠퍼스 + " " + o.캠구분).toLowerCase(); return o; });
 const UNIVS = [...new Set(ROWS.map(r => r.대학))];
 // 캠퍼스가 둘 이상인 대학만 학과가 있는 캠퍼스와 구분을 대학 이름 옆에 적는다
-const CAMP = { "분교": "교육부 인가상 분교", "제2캠퍼스": "분교는 아니지만 본캠퍼스와 따로 모집하는 캠퍼스", "이원화": "한 대학이 계열을 나눠 둔 캠퍼스", "통합": "다른 대학을 합치며 생긴 캠퍼스" };
+const CAMP = { "분교": "교육부 인가상 분교", "제2캠퍼스": "분교는 아니지만 한때 분교로 공시되던 캠퍼스", "이원화": "한 대학이 계열을 나눠 둔 캠퍼스", "통합": "다른 대학을 합치며 생긴 캠퍼스" };
 const uniCamp = r => r.캠퍼스 ? `${esc(r.대학.replace(/\[[^\]]*\]/, ""))} <span style="color:var(--text2)">${esc(r.캠퍼스)}</span>${r.캠구분 ? ` <span class="tag" title="${CAMP[r.캠구분] || ""}">${esc(r.캠구분)}</span>` : ""}` : esc(r.대학);
 const EXT = RAW.ext || {};  // 행 번호 → 외부 의견 묶음 {punk, boom, n, items[]}
 const CLAIM = { "펑크": "punk", "폭발": "boom" };
