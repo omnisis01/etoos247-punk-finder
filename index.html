@@ -225,7 +225,7 @@ dt { color: var(--muted); white-space: nowrap; } dd { margin: 0; text-align: rig
 
 /* 히트맵 */
 .heat-wrap { overflow-x: auto; margin: 4px -4px 0; padding: 0 4px; }
-.heat { display: grid; grid-template-columns: 84px repeat(10, minmax(44px, 1fr)); gap: 4px; min-width: 560px; }
+.heat { display: grid; grid-template-columns: 136px repeat(10, minmax(44px, 1fr)); gap: 4px; min-width: 620px; }
 .heat .rh { font-size: 13px; color: var(--text2); display: flex; align-items: center; white-space: nowrap; position: sticky; left: -4px; z-index: 1; background: var(--surface); padding-left: 4px; }
 .heat .ch { font-size: 12px; color: var(--muted); text-align: center; padding-bottom: 2px; white-space: nowrap; }
 .heat .ch.on, .heat .rh.on { color: var(--accent); font-weight: 700; }
@@ -374,7 +374,6 @@ dt { color: var(--muted); white-space: nowrap; } dd { margin: 0; text-align: rig
       <div class="f"><label for="band">성적대 (70% 컷 환누백 구간)</label><select id="band"></select></div>
       <div class="f"><span class="lab">모집군</span><div class="seg" id="gun"></div></div>
       <div class="f"><label for="grp">계열</label><select id="grp"></select></div>
-      <div class="f"><label for="cat">학과 범주</label><select id="cat"></select></div>
       <div class="f"><label for="sort">정렬</label>
         <select id="sort"><option value="지수">펑크지수 높은 순</option><option value="b지수">폭발지수 높은 순</option><option value="끝컷">끝컷 펑크지수 높은 순</option><option value="b">성적대 높은 순</option></select></div>
     </div>
@@ -394,7 +393,7 @@ dt { color: var(--muted); white-space: nowrap; } dd { margin: 0; text-align: rig
   <section class="card" style="margin-bottom:12px" aria-label="나의 환누백 맞춤 추천">
     <div class="reco-head">
       <div><h2 class="sec-title">나의 환누백으로 노려볼 학과</h2>
-        <div class="hint">나의 환누백(환산 누적백분위) 구간을 고르면, 70% 컷 환누백이 그 구간인 학과 중 펑크지수가 높은 곳을 군마다 보여 줘요. 환누백은 대학 환산식마다 달라지니 지원할 대학 기준 값으로 고르세요. 이 화면은 <b>전체 수험생 기준</b> 환누백이에요. 분석기에서 이과·문과 기준 값이 아니라 전체 기준 값을 보세요. 위의 계열·범주와 왼쪽 조건도 함께 적용돼요.</div></div>
+        <div class="hint">나의 환누백(환산 누적백분위) 구간을 고르면, 70% 컷 환누백이 그 구간인 학과 중 펑크지수가 높은 곳을 군마다 보여 줘요. 환누백은 대학 환산식마다 달라지니 지원할 대학 기준 값으로 고르세요. 이 화면은 <b>전체 수험생 기준</b> 환누백이에요. 분석기에서 이과·문과 기준 값이 아니라 전체 기준 값을 보세요. 위의 계열과 왼쪽 조건도 함께 적용돼요.</div></div>
       <div class="reco-ctl">
         <select id="recoBand" aria-label="나의 환누백 구간"></select>
         <label class="toggle"><input type="checkbox" id="recoNear" checked>옆 구간까지</label>
@@ -420,7 +419,7 @@ dt { color: var(--muted); white-space: nowrap; } dd { margin: 0; text-align: rig
 
   <section class="card" style="margin-bottom:12px">
     <div class="chart-head">
-      <h2 class="sec-title" id="heatTitle">성적대 × 학과 범주 펑크 지도</h2>
+      <h2 class="sec-title" id="heatTitle">성적대 × 계열 카테고리 펑크 지도</h2>
       <div class="seg sm" id="heatMode" role="group" aria-label="지도 종류">
         <button type="button" class="chip" data-m="p" aria-pressed="true">펑크</button>
         <button type="button" class="chip" data-m="bp" aria-pressed="false">폭발</button>
@@ -486,7 +485,6 @@ dt { color: var(--muted); white-space: nowrap; } dd { margin: 0; text-align: rig
 
 <script>
 const BANDS = ["0~1%", "1~2%", "2~3%", "3~5%", "5~8%", "8~12%", "12~20%", "20~30%", "30~50%", "50%~"];
-const CATS = ["메디컬", "반도체", "컴퓨터AI", "전자전기", "생명화생공", "자유전공", "경영경제", "간호보건", "교육", "기타"];
 const GRADES = [["S","S (97~)"],["A","A (90~)"],["B","B (75~)"],["C","C (50~)"],["-","50 미만"]];
 const GCOLOR = { "S":"--g-s", "A":"--g-a", "B":"--g-b", "C":"--g-c", "-":"--g-none" };
 const HEAT = [[1, "1% 미만"], [2, "1~2%"], [4, "2~4%"], [8, "4~8%"], [Infinity, "8% 이상"]];  // 평균 펑크확률 단계
@@ -509,7 +507,7 @@ const fmtP = v => v.toFixed(1) + "%";
 
 function boot(RAW) {
 const C = Object.fromEntries(RAW.cols.map((c, i) => [c, i]));
-const ROWS = RAW.rows.map((r, id) => { const o = { id }; for (const k in C) o[k] = r[C[k]]; o.hay = (o.대학 + " " + o.학과 + " " + o.범주 + " " + o.캠퍼스 + " " + o.캠구분).toLowerCase(); return o; });
+const ROWS = RAW.rows.map((r, id) => { const o = { id }; for (const k in C) o[k] = r[C[k]]; o.hay = (o.대학 + " " + o.학과 + " " + o.범주 + " " + o.분야 + " " + o.캠퍼스 + " " + o.캠구분).toLowerCase(); return o; });
 const UNIVS = [...new Set(ROWS.map(r => r.대학))];
 // 캠퍼스가 둘 이상인 대학만 학과가 있는 캠퍼스와 구분을 대학 이름 옆에 적는다
 const CAMP = { "분교": "교육부 인가상 분교", "제2캠퍼스": "분교는 아니지만 한때 분교로 공시되던 캠퍼스", "이원화": "한 대학이 계열을 나눠 둔 캠퍼스", "통합": "다른 대학을 합치며 생긴 캠퍼스" };
@@ -541,7 +539,6 @@ $("band").innerHTML = `<option value="">전체</option>` + BANDS.map((b, i) => `
 $("gun").innerHTML = ["가","나","다"].map(g => `<button type="button" class="chip" aria-pressed="true" data-g="${g}">${g}군</button>`).join("");
 const opts = (k) => ["전체", ...[...new Set(ROWS.map(r => r[k]))].sort((a, b) => a.localeCompare(b, "ko"))];
 $("grp").innerHTML = opts("집단").map(v => `<option>${esc(v)}</option>`).join("");
-$("cat").innerHTML = ["전체", ...CATS].map(v => `<option>${esc(v)}</option>`).join("");
 $("legend").innerHTML = GRADES.map(([g, t]) => `<span><i style="background:var(${GCOLOR[g]})"></i>${t}</span>`).join("");
 
 // ---------- 검색 ----------
@@ -550,11 +547,11 @@ const wordHit = (hay, w) => hay.includes(w) || (ALIAS[w] || []).some(a => hay.in
 const matchQ = (r, ws) => ws.every(w => wordHit(r.hay, w));
 
 function filtered(skip = {}) {
-  const band = $("band").value, grp = $("grp").value, cat = $("cat").value, ws = words($("q").value);
+  const band = $("band").value, grp = $("grp").value, ws = words($("q").value);
   return ROWS.filter(r =>
     state.gun.has(r.군) &&
     (skip.band || band === "" || r.b === +band) &&
-    (grp === "전체" || r.집단 === grp) && (skip.cat || cat === "전체" || r.범주 === cat) &&
+    (grp === "전체" || r.집단 === grp) &&
     (skip.fld || !state.fld || r.분야 === state.fld) && (skip.ut || !state.ut || UTS.find(u => u[0] === state.ut)[1](r)) && (skip.reg || !state.reg.length || state.reg.includes(r.시도)) &&
     (!$("onlySA").checked || sig(r)) &&
     (!$("onlyTrend").checked || r.대학추세) && (!$("onlyMove").checked || r.군이동) && (!$("onlyLow").checked || r.상시하위) &&
@@ -595,7 +592,6 @@ function renderApplied() {
   if ($("band").value !== "") chips.push(["band", `성적대 ${BANDS[+$("band").value]}`]);
   if (state.gun.size < 3) chips.push(["gun", [...state.gun].sort().map(g => g + "군").join("·") || "군 없음"]);
   if ($("grp").value !== "전체") chips.push(["grp", `계열 ${$("grp").value}`]);
-  if ($("cat").value !== "전체") chips.push(["cat", `범주 ${$("cat").value}`]);
   if (state.fld) chips.push(["fld", state.fld]);
   if (state.ut) chips.push(["ut", state.ut]);
   if (state.reg.length) chips.push(["reg", regLabel()]);
@@ -636,17 +632,17 @@ function renderUniv() {
 
 function renderHeat() {
   const boom = state.heat === "bp", ramp = boom ? "--r" : "--h", word = boom ? "폭발" : "펑크";
-  $("heatTitle").textContent = `성적대 × 학과 범주 ${word} 지도`;
+  $("heatTitle").textContent = `성적대 × 계열 카테고리 ${word} 지도`;
   $("heatHint").textContent = boom ? "칸 색은 평균 폭발확률, 숫자는 폭발지수 90 이상 학과 수예요. 진한 칸은 합격선이 오를 위험이 큰 곳이라 피할 후보예요."
-    : "칸 색은 평균 펑크확률, 숫자는 펑크 신호가 있는 학과 수예요. 칸을 누르면 그 성적대와 범주로 좁혀져요.";
+    : "칸 색은 평균 펑크확률, 숫자는 펑크 신호가 있는 학과 수예요. 칸을 누르면 그 성적대와 계열 카테고리로 좁혀져요.";
   $("heatLegend").innerHTML = `평균 ${word}확률 ` + HEAT.map((h, i) => `<i style="background:var(${ramp}${i + 1})" title="${h[1]}"></i>`).join("") + ` <span>${HEAT[0][1]} → ${HEAT[4][1]}</span>`;
-  const base = filtered({ band: true, cat: true });
-  const selB = $("band").value === "" ? null : +$("band").value, selC = $("cat").value === "전체" ? null : $("cat").value;
+  const base = filtered({ band: true, fld: true });
+  const selB = $("band").value === "" ? null : +$("band").value, selC = state.fld;
   let h = `<div></div>` + BANDS.map((b, i) => `<div class="ch${selB === i ? " on" : ""}">${b}</div>`).join("");
-  for (const c of CATS) {
+  for (const c of FIELDS) {
     h += `<div class="rh${selC === c ? " on" : ""}">${c}</div>`;
     for (let i = 0; i < BANDS.length; i++) {
-      const rs = base.filter(r => r.범주 === c && r.b === i);
+      const rs = base.filter(r => r.분야 === c && r.b === i);
       if (!rs.length) { h += `<button type="button" class="cell empty" disabled aria-label="${c} ${BANDS[i]} 학과 없음">·</button>`; continue; }
       const mean = rs.reduce((s, r) => s + r[state.heat], 0) / rs.length;
       const step = HEAT.findIndex(t => mean < t[0]) + 1;
@@ -711,7 +707,7 @@ function select(id) {
     gunTag(r.군이동), r.상시하위 ? '<span class="tag low">대학 내 상시 하위</span>' : ""].join("");
   $("detail").innerHTML = `
     <div class="title">${esc(r.학과)}</div>
-    <div class="sub">${uniCamp(r)} · ${esc(r.군)}군 · ${esc(r.집단)} · ${esc(r.범주)}</div>
+    <div class="sub">${uniCamp(r)} · ${esc(r.군)}군 · ${esc(r.집단)} · ${esc(r.분야)}</div>
     ${tags ? `<div style="margin-top:10px">${tags}</div>` : ""}
     <div class="big">
       <div><div class="k">펑크지수</div><div class="v punk">${r.지수}</div><div class="s">${r.등급 === "-" ? "등급 없음" : r.등급 + "등급"} · 확률 ${fmtP(r.p)}</div></div>
@@ -788,9 +784,9 @@ function syncURL() {
 $("recoBand").innerHTML = BANDS.map((b, i) => `<option value="${i}"${i === 3 ? " selected" : ""}>나의 환누백 ${b}</option>`).join("");
 function renderReco() {
   const b = +$("recoBand").value, near = $("recoNear").checked, safe = $("recoSafe").checked;
-  const grp = $("grp").value, cat = $("cat").value;
+  const grp = $("grp").value;
   const pool = ROWS.filter(r => (near ? Math.abs(r.b - b) <= 1 : r.b === b) && (grp === "전체" || r.집단 === grp) &&
-    (cat === "전체" || r.범주 === cat) && (!state.fld || r.분야 === state.fld) && (!state.ut || UTS.find(u => u[0] === state.ut)[1](r)) && (!state.reg.length || state.reg.includes(r.시도)) && (!safe || r.b지수 < BOOM_CUT));
+    (!state.fld || r.분야 === state.fld) && (!state.ut || UTS.find(u => u[0] === state.ut)[1](r)) && (!state.reg.length || state.reg.includes(r.시도)) && (!safe || r.b지수 < BOOM_CUT));
   $("reco").innerHTML = ["가", "나", "다"].map(g => {
     const rs = pool.filter(r => r.군 === g).sort((x, y) => y.지수 - x.지수 || y.p - x.p).slice(0, 5);
     return `<div class="reco-col"><h4>${g}군</h4><ol>${rs.length ? rs.map(r => `<li data-id="${r.id}"><div class="nm"><b>${esc(r.학과)}</b><span>${esc(uniName(r.대학))} · ${BANDS[r.b]}${r.주의 ? " · 변동성 주의" : ""}</span></div>
@@ -864,14 +860,14 @@ $("q").addEventListener("keydown", e => {
 });
 $("suggest").addEventListener("mousedown", e => { const b = e.target.closest("button"); if (b) { e.preventDefault(); pickSuggest(b); } });
 $("clearQ").addEventListener("click", () => { $("q").value = ""; $("clearQ").hidden = true; rerender(); $("q").focus(); });
-["grp","cat","sort","band","onlySA","onlyTrend","onlyMove","onlyLow"].forEach(k => $(k).addEventListener("change", rerender));
+["grp","sort","band","onlySA","onlyTrend","onlyMove","onlyLow"].forEach(k => $(k).addEventListener("change", rerender));
 $("gun").addEventListener("click", e => {
   const b = e.target.closest(".chip"); if (!b) return;
   const g = b.dataset.g; state.gun.has(g) ? state.gun.delete(g) : state.gun.add(g);
   b.setAttribute("aria-pressed", state.gun.has(g)); rerender();
 });
 function resetAll() {
-  ["q","band"].forEach(k => $(k).value = ""); $("grp").value = "전체"; $("cat").value = "전체"; $("sort").value = "지수";
+  ["q","band"].forEach(k => $(k).value = ""); $("grp").value = "전체"; $("sort").value = "지수";
   ["onlySA","onlyTrend","onlyMove","onlyLow"].forEach(k => $(k).checked = false);
   state.gun = new Set(["가","나","다"]); document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", "true"));
   state.fld = null; state.ut = null; state.reg = [];
@@ -896,7 +892,7 @@ $("applied").addEventListener("click", e => {
   const c = e.target.closest(".achip"); if (!c) return;
   const k = c.dataset.k;
   if (k === "q" || k === "band") $(k).value = "";
-  else if (k === "grp" || k === "cat") $(k).value = "전체";
+  else if (k === "grp") $(k).value = "전체";
   else if (k === "fld" || k === "ut") state[k] = null;
   else if (k === "reg") state.reg = [];
   else if (k === "gun") { state.gun = new Set(["가","나","다"]); document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", "true")); }
@@ -912,8 +908,8 @@ $("heatMode").addEventListener("click", e => {
 });
 $("heat").addEventListener("click", e => {
   const c = e.target.closest(".cell[data-b]"); if (!c) return;
-  const same = $("band").value === c.dataset.b && $("cat").value === c.dataset.c;
-  $("band").value = same ? "" : c.dataset.b; $("cat").value = same ? "전체" : c.dataset.c; rerender();
+  const same = $("band").value === c.dataset.b && state.fld === c.dataset.c;
+  $("band").value = same ? "" : c.dataset.b; state.fld = same ? null : c.dataset.c; rerender();
 });
 $("more").addEventListener("click", () => { state.shown += 200; renderTable(); });
 $("tbody").addEventListener("click", e => { const tr = e.target.closest("tr[data-id]"); if (tr) select(+tr.dataset.id); });
