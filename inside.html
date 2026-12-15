@@ -36,6 +36,7 @@ async function open_(pass, quiet) {
   try {
     const html = await unlock(pass);
     try { if ($("keep").checked) localStorage.setItem(KEY, pass); } catch (e) { /* 저장이 막혀 있으면 기억하지 않는다 */ }
+    try { sessionStorage.setItem("mix2027.k", pass); } catch (e) { /* 학생 DB를 쓰지 못할 뿐이다 */ }
     document.open(); document.write(html); document.close();
   } catch (e) {
     try { localStorage.removeItem(KEY); } catch (e2) { /* 위와 같다 */ }
